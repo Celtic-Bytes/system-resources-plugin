@@ -1,4 +1,6 @@
-import { join } from "node:path";
+// sysfs paths are POSIX on every host (it is a Linux kernel interface), so
+// they must use `node:path/posix`: the platform `join` emits `\` on Windows.
+import { join } from "node:path/posix";
 import { clampPercent, type GpuReading } from "../metrics.ts";
 import type { ExecFileImpl } from "../exec.ts";
 
