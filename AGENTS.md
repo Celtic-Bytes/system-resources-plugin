@@ -73,6 +73,9 @@ atomic-token composer line, localized EN/ES/FR.
 - Format only the files you touched; avoid repository-wide formatting churn.
 - Preserve unrelated changes; do not widen a task into cleanup.
 - Report what you verified: commands, results, failures, and unavailable checks.
+- When a task is complete, suggest a commit message for the changes it left in the working tree:
+  an imperative subject (72 characters or fewer) plus a short body when the change needs context.
+  Never commit it yourself (see Git).
 - **When requirements are ambiguous or conflicting**, ask concise clarifying questions before
   guessing critical behavior (contracts, privacy, user-visible outcomes); when blocked, propose
   short options and let the user choose.
