@@ -23,79 +23,6 @@ number formatting follows the locale's decimal separator).
 > plugin is a **TUI** plugin: it renders through OpenTUI inside the terminal
 > TUI. OpenCode's desktop GUI and web clients are not supported.
 
-## What it shows
-
-Two views over one shared sampler, both driven by the same snapshots:
-
-- **Sidebar panel (wide terminal).** A bold, localized "System resources" heading
-  behind a clickable `▼`/`▶` disclosure row (the whole row toggles; the panel
-  starts expanded and the collapsed state persists while the plugin is loaded).
-  Under it, **two contiguous rows per metric** in the order CPU, RAM, GPUs,
-  then SWAP last (a third row appears only in the exceptional narrow-width
-  fallback): a
-  heading row — the bold invariant `CPU` label plus the CPU model name when
-  the platform reports one; `RAM`/`SWAP` plus their `used/total GiB` amount
-  while the row has room (the amount is never clipped mid-number — at
-  exceptional widths the full amount moves to its own row); or a bold `GPU i`
-  index plus the (truncated, sanitized) card name, with the `used–total GiB`
-  VRAM right-aligned on the same row when both fit (the index and the full
-  VRAM amount have fit priority; the name gets only the leftover budget and
-  is omitted when no meaningful room remains) — and a bar row: a 20-cell
-  vertically centered `▪` segmented bar (filled segments in the severity color,
-  empty ones faint) at the left with the right-aligned percentage. The
-  percentage reserves its cells, so the bar shrinks and is dropped (never
-  wrapped) when no cell is left. The VRAM is never dropped at narrow widths
-  either: when the heading cannot hold the index plus the full amount, the
-  index is kept, the name yields, and the full VRAM string moves to its own
-  row — after the bar row when the GPU has activity (so heading and bar stay
-  adjacent), directly below the heading otherwise; an impossibly tiny width
-  may wrap the full number naturally, but it is never intentionally hidden.
-  One blank row follows the title while the panel is expanded with at least
-  one metric (a collapsed or metric-less panel gets none); one blank row
-  separates the metric groups; a heading and its bar are never separated.
-  Missing fields simply vanish — a GPU with only activity shows only
-  activity, a GPU with nothing is omitted entirely.
-
-  Example (illustrative values; the `▪` bars are 20 cells each — 6, 10, 17,
-  and 10 filled for 30 %, 50 %, 85 %, and 50 %; in the real panel the filled
-  cells carry the severity color and the empty ones are faint):
-
-  ```text
-  ▼ System resources
-
-  CPU Sample Model
-  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪                30 %
-
-  RAM 8.0/16.0 GiB
-  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪                50 %
-
-  GPU 0 Test Card                3.0–8.0 GiB
-  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪                85 %
-
-  SWAP 4.0/8.0 GiB
-  ▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪                50 %
-  ```
-
-- **Compact composer line (narrow terminal — the sidebar is not mounted for
-  the session).** One line of atomic tokens —
-  `CPU 30% RAM 50% GPU 0 85% SWAP 50%` — CPU and RAM first, then GPUs with
-  known activity, and SWAP last, all in deterministic order. In each token
-  the label stays neutral and only the percentage carries the severity color
-  (as in the approved demo). Tokens are indivisible: when the measured
-  slot width runs out, complete trailing tokens are dropped — SWAP, being
-  last, is the first omitted; a token is never cut in half. While the slot
-  width is not yet measured (before the first
-  layout) the row wraps its tokens into a hidden second line instead of
-  truncating mid-token, so the visible line always holds whole tokens. The
-  widget contributes no line at all when it has no tokens, or when none fit
-  the measured width; in that state it stays mounted (at zero height) so the
-  width keeps being measured and the line regrows when the slot widens again.
-
-Severity colors come from the active OpenCode theme's feedback tokens: roughly
-green below 50 %, orange from 50 %, red from 80 % (applied to the same rounded
-value that is displayed). In the compact line only the percentage of each
-token is colored; the label stays neutral.
-
 ## Requirements
 
 To use this plugin:
@@ -114,10 +41,18 @@ To develop this project:
 
 ## Install
 
-This package is **private and not published** to any registry, and no public
-release exists yet — so there is no install link and no `opencode plugin add`
-specifier for it. The only supported install is a **local folder**: point OpenCode
-at the folder that contains this `package.json` and `src/`.
+This package is **not published to npm** (the manifest is `"private": true`),
+so there is no npm package and no `opencode plugin add` specifier for it. Two
+supported installs:
+
+- **Local folder:** point OpenCode at a folder that contains this
+  `package.json` and `src/` — a checkout of the repository, or an extracted
+  source archive.
+- **GitHub Release source archive:** tagged releases attach their automatic
+  **Source code (zip or tar.gz)** archives on
+  [GitHub Releases](https://github.com/Celtic-Bytes/system-resources-plugin/releases)
+  once a release is published there. Download one, extract it to a permanent
+  folder, and point OpenCode at the extracted folder.
 
 OpenCode keeps CLI settings in `~/.config/opencode/cli.json` (or
 `$XDG_CONFIG_HOME/opencode/cli.json` when that variable is set). Keep your
@@ -370,7 +305,8 @@ After any change, run `npm run check` before handing the work off.
 ## Documentation
 
 The documentation index is [docs/INDEX.md](docs/INDEX.md). Contributor and
-agent rules live in [AGENTS.md](AGENTS.md).
+agent rules live in [AGENTS.md](AGENTS.md); the version history lives in
+[RELEASES.md](RELEASES.md).
 
 ## License
 

@@ -1,0 +1,254 @@
+# Release workflow for the canonical public GitHub repository.
+#
+# Triggered ONLY by a push of a stable `vX.Y.Z` tag (no prerelease/build
+# suffixes, no leading-zero components). The tags filter cannot select a
+# branch, so the validate job additionally requires the tagged commit to be
+# contained in origin/main. Everything is fail-closed: validate's `if` gate
+# (github.com + canonical repository + tag-created event) and its checks
+# decide whether the downstream jobs run at all — `check` and `publish`
+# `need` validate, so a skipped or failed validate skips them too.
+#
+# The publish job creates the GitHub release with gh's automatic "Source
+# code" archives (full source snapshots of the tag — NOT npm tarballs; this
+# package is private and never published to npm). It uses the runner's
+# built-in github.token with contents: write on that job only (no custom
+# PAT), never modifies or replaces an existing release, and re-verifies the
+# remote tag against the commit validate checked before creating anything.
+#
+# See docs/releases.md for the maintainer procedure and RELEASES.md for the
+# version history this workflow requires at the tagged tree.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate tag and tagged tree
+    if: >-
+      github.server_url == 'https://github.com' &&
+      github.repository == 'Celtic-Bytes/system-resources-plugin' &&
+      github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    outputs:
+      sha: ${{ steps.validate.outputs.sha }}
+    steps:
+      - name: Check out the tagged commit with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate tag format, manifests, RELEASES.md entry, and main ancestry
+        id: validate
+        run: |
+          set -euo pipefail
+
+          # Tag format, manifest, and RELEASES.md coherence at the tagged
+          # tree. The Node script below is the first and authoritative tag
+          # check: stable vX.Y.Z only (no leading zeros, no prerelease/build
+          # suffixes). It uses the runner-preinstalled Node with
+          # dependency-free plain JS; no npm install happens in this job (the
+          # matrix gate below installs dependencies itself). The tag is
+          # passed via the environment.
+          node --input-type=module - <<'NODE'
+          import { readFileSync } from "node:fs";
+
+          const fail = (message) => {
+            console.error(`::error::${message}`);
+            process.exit(1);
+          };
+
+          const tag = process.env.TAG ?? "";
+          const stableTag = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
+          if (!stableTag.test(tag)) {
+            fail(
+              `Tag '${tag}' is not a stable vX.Y.Z tag (no leading zeros, no prerelease/build suffixes); refusing to release.`,
+            );
+          }
+          const version = tag.slice(1);
+
+          // The npm manifests must agree with the tag: package.json version
+          // and both lockfile roots (version and name). License coherence is
+          // covered by the shared check gate's package tests.
+          let pkg;
+          let lock;
+          try {
+            pkg = JSON.parse(readFileSync("package.json", "utf8"));
+            lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+          } catch (error) {
+            fail(`Cannot read the package manifests at the tagged tree: ${error.message}`);
+          }
+          if (pkg.version !== version) {
+            fail(`package.json version '${pkg.version}' does not match tag '${tag}'.`);
+          }
+          if (lock.version !== version) {
+            fail(`package-lock.json version '${lock.version}' does not match tag '${tag}'.`);
+          }
+          const root = lock.packages?.[""];
+          if (root?.version !== version) {
+            fail(`package-lock.json packages[""].version '${root?.version ?? ""}' does not match tag '${tag}'.`);
+          }
+          if (lock.name !== pkg.name) {
+            fail(`package-lock.json name '${lock.name}' does not match package.json name '${pkg.name}'.`);
+          }
+          if (root?.name !== pkg.name) {
+            fail(`package-lock.json packages[""].name '${root?.name ?? ""}' does not match package.json name '${pkg.name}'.`);
+          }
+
+          // RELEASES.md: exactly one dated entry for this version whose
+          // notes body holds at least one real line. Splitting by level-2
+          // headings means an entry can never borrow the content of a later
+          // heading.
+          let releases;
+          try {
+            releases = readFileSync("RELEASES.md", "utf8");
+          } catch {
+            fail("RELEASES.md is missing from the tagged tree; add a dated entry for this version before tagging.");
+          }
+          const sections = [];
+          let current = null;
+          for (const line of releases.split(/\r?\n/)) {
+            if (/^## /.test(line)) {
+              current = { heading: line.slice(3).trim(), body: [] };
+              sections.push(current);
+            } else if (current) {
+              current.body.push(line);
+            }
+          }
+          const dated = /^\[([^\]]+)\] - \d{4}-\d{2}-\d{2}$/;
+          const matches = sections.filter((section) => {
+            const found = dated.exec(section.heading);
+            return found !== null && found[1] === version;
+          });
+          if (matches.length === 0) {
+            fail(`RELEASES.md has no dated '## [${version}] - YYYY-MM-DD' entry for tag '${tag}'; add one before tagging.`);
+          }
+          if (matches.length > 1) {
+            fail(`RELEASES.md has ${matches.length} dated entries for '${version}'; exactly one is required.`);
+          }
+          // HTML comments are stripped first (including an unterminated
+          // trailing one), then at least one non-blank line that is not a
+          // Markdown heading must remain: headings and comments alone are
+          // not notes.
+          const bodyWithoutComments = matches[0]
+            .body.join("\n")
+            .replace(/<!--[\s\S]*?-->/g, "")
+            .replace(/<!--[\s\S]*$/, "");
+          const noteLines = bodyWithoutComments
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter((line) => line.length > 0 && !/^#{1,6}(\s|$)/.test(line));
+          if (noteLines.length === 0) {
+            fail(
+              `RELEASES.md entry '## [${version}] - ...' has no notes body (headings and HTML comments do not count as notes); fill it in before tagging.`,
+            );
+          }
+
+          console.log(
+            `Manifests and RELEASES.md ok: tag '${tag}' matches package.json, package-lock.json, and exactly one dated RELEASES.md entry.`,
+          );
+          NODE
+
+          # The tagged commit must be contained in origin/main: the tags
+          # filter cannot select a branch, so this is what enforces "tagged
+          # on main". A missing or unknown origin/main ref fails closed.
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::The tagged commit is not contained in origin/main; refusing to release."
+            exit 1
+          fi
+
+          # Only after every check passes: hand the validated commit to the
+          # publish job so it can re-verify the remote tag against it. The
+          # rev-parse is a standalone --verify assignment checked by set -e,
+          # so an unresolvable HEAD aborts the step instead of turning into a
+          # successful validation with an empty sha.
+          sha="$(git rev-parse --verify HEAD)"
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+          echo "Tag '$TAG' validated: manifests and RELEASES.md agree, and the tagged commit is on origin/main."
+
+  check:
+    name: Full check gate
+    needs: validate
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    name: Create the GitHub release
+    needs: [validate, check]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      VALIDATED_SHA: ${{ needs.validate.outputs.sha }}
+    steps:
+      - name: Create the release, keeping any existing one unchanged
+        run: |
+          set -euo pipefail
+
+          if [ -z "${VALIDATED_SHA:-}" ]; then
+            echo "::error::The validate job provided no validated commit SHA; refusing to publish."
+            exit 1
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release '$TAG' already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          # The tag must exist on the canonical public repository, and its
+          # commit must be exactly the one the validate job checked: an
+          # annotated tag is compared via its peeled ^{} commit, a lightweight
+          # tag (no peeled ref) via its raw object. Fail closed if the tag is
+          # missing, unresolvable, or was moved.
+          repo_url="https://github.com/${GH_REPO}"
+          if ! raw_ref="$(git ls-remote --exit-code "$repo_url" "refs/tags/$TAG")"; then
+            echo "::error::Tag '$TAG' does not exist on ${repo_url}; refusing to publish."
+            exit 1
+          fi
+          raw_sha="${raw_ref%%$'\t'*}"
+          peeled_status=0
+          peeled_ref="$(git ls-remote --exit-code "$repo_url" "refs/tags/$TAG^{}")" || peeled_status=$?
+          if [ "$peeled_status" -eq 0 ] && [ -n "$peeled_ref" ]; then
+            tag_commit="${peeled_ref%%$'\t'*}"
+            tag_kind="annotated tag"
+          elif [ "$peeled_status" -eq 2 ]; then
+            # No peeled ref: a lightweight tag's raw object IS the commit.
+            tag_commit="$raw_sha"
+            tag_kind="lightweight tag"
+          else
+            echo "::error::Cannot resolve the commit behind tag '$TAG' on ${repo_url} (ls-remote exit $peeled_status); refusing to publish."
+            exit 1
+          fi
+          if [ "$tag_commit" != "$VALIDATED_SHA" ]; then
+            echo "::error::Remote ${tag_kind} '$TAG' points at '$tag_commit', not the validated commit '$VALIDATED_SHA'; refusing to publish."
+            exit 1
+          fi
+
+          readme_url="https://github.com/${GH_REPO}/blob/${TAG}/README.md#install"
+          releases_url="https://github.com/${GH_REPO}/blob/${TAG}/RELEASES.md"
+          notes=$(cat <<EOF
+          Install: download the **Source code (zip or tar.gz)** archive below — the automatic source
+          archive of this tag — extract it to a permanent folder, and point OpenCode at that folder.
+          This package is not published to npm, so a source archive is the only install asset.
+          Full instructions: [README → Install](${readme_url}). Version notes: [RELEASES.md](${releases_url}).
+          No build step is needed.
+          EOF
+          )
+
+          gh release create --verify-tag --generate-notes --title "$TAG" --notes "$notes" -- "$TAG"
+          echo "Created release '$TAG' with the automatic source archives."

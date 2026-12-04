@@ -7,6 +7,12 @@
 # natively on all three OSes and no pure/native test split is needed. The
 # test suite stays fully offline (injected fakes, no subprocesses, no network).
 #
+# Triggers: branch pushes (`push.branches`) and pull requests run this
+# workflow directly. Tag pushes match no branch, so they do NOT run it here —
+# they are checked through the reusable `workflow_call` from
+# `.github/workflows/release.yml` instead (which also validates the tag
+# itself), keeping a tag push from double-running the gate.
+#
 # This workflow only CONFIGURES the gate; it is not a claim that it has run
 # remotely. bash is the run shell on all runners so the inline `node -e`
 # checks quote identically on Linux, macOS, and Windows.
@@ -15,7 +21,9 @@ name: check
 
 on:
   push:
+    branches: ["**"]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -32,8 +40,10 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26.x
           cache: npm
