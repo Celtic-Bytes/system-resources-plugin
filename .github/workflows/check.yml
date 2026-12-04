@@ -1,0 +1,82 @@
+# CI gate for the system-resources plugin.
+#
+# Platform matrix note (verified 2026-12-03 via `npm view`):
+# @opentui/core@0.9.9 ships prebuilt native optional packages for every target
+# in this matrix (linux-x64, linux-arm64, linux-*-musl, darwin-x64,
+# darwin-arm64, win32-x64, win32-arm64), so the OpenTUI test renderer runs
+# natively on all three OSes and no pure/native test split is needed. The
+# test suite stays fully offline (injected fakes, no subprocesses, no network).
+#
+# This workflow only CONFIGURES the gate; it is not a claim that it has run
+# remotely. bash is the run shell on all runners so the inline `node -e`
+# checks quote identically on Linux, macOS, and Windows.
+
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Full gate (typecheck + lint + format + tests)
+        run: npm run check
+      - name: Package contents (npm pack --dry-run)
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = JSON.parse(require("fs").readFileSync("pack.json", "utf8"))[0].files.map(
+              (f) => f.path,
+            );
+            const required = [
+              "package.json",
+              "README.md",
+              "src/tui.tsx",
+              "src/sampler.ts",
+              "src/view.ts",
+              "src/i18n.ts",
+              "src/metrics.ts",
+              "src/exec.ts",
+              "src/cpu.ts",
+              "src/memory.ts",
+              "src/gpu.ts",
+              "src/gpu/linux.ts",
+              "src/gpu/macos.ts",
+              "src/gpu/nvidia.ts",
+              "src/gpu/windows.ts",
+            ];
+            const missing = required.filter((f) => !files.includes(f));
+            if (missing.length > 0) {
+              console.error(`missing from package: ${missing.join(", ")}`);
+              process.exit(1);
+            }
+            // Exact contents: the file set must be exactly the required list
+            // (this also asserts the exact count — no private junk such as
+            // prototype/, tests/, docs/, .github/, node_modules/, coverage/).
+            const unexpected = files.filter((f) => !required.includes(f));
+            if (unexpected.length > 0) {
+              console.error(`unexpected files in package: ${unexpected.join(", ")}`);
+              process.exit(1);
+            }
+            console.log(`package ok: exactly ${files.length} files (TUI entry + runtime modules)`);
+          '

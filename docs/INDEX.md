@@ -1,0 +1,12 @@
+# Documentation Index
+
+The single entry point to project documentation, present and future. Keep its entries synchronized
+as docs are added, moved, or removed; each entry uses a relative link and a short description of
+when to consult the doc. No placeholder links or fictitious entries.
+
+| Doc                                          | When to consult                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [README.md](../README.md)                    | What the plugin shows, install, configuration, update/stale behavior, measured-vs-unavailable policy, privacy, platform/GPU limitations, development.  |
+| [AGENTS.md](../AGENTS.md)                    | Contributor and agent rules: sources of truth, layout map, core contracts, verification, and git policy.                                               |
+| [Metrics sources and evidence](metrics.md)   | Where every reported metric comes from on each platform, what is deliberately not reported, and how each is verified.                                  |
+| [Release and handoff procedure](releases.md) | What must be verified before a release is handed off, what the release assets actually are, and the mandatory fresh ask for the landing repo location. |

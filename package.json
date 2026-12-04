@@ -1,0 +1,54 @@
+{
+  "name": "system-resources",
+  "version": "0.1.0",
+  "description": "CPU, RAM, and GPU readings sidebar for the OpenCode TUI.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    "./tui": "./src/tui.tsx"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --experimental-ffi node_modules/vitest/vitest.mjs run",
+    "test:watch": "node --experimental-ffi node_modules/vitest/vitest.mjs",
+    "test:coverage": "node --experimental-ffi node_modules/vitest/vitest.mjs run --coverage",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+  },
+  "engines": {
+    "node": ">=26.4.0"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.4.3"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@babel/preset-typescript": "7.27.1",
+    "@eslint/js": "^10.0.1",
+    "@opencode/theme": "2.4.3",
+    "@opentui/core": "0.9.9",
+    "@opentui/solid": "0.9.9",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "babel-preset-solid": "1.9.16",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
+    "solid-js": "1.9.17",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

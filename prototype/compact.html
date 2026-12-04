@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototipo OpenCode V2 · Recursos del sistema — terminal compacta (B1–B4)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="page-head">
+    <div>
+      <h1>Recursos del sistema en OpenCode V2 · terminal compacta</h1>
+      <p class="page-sub">Comparativa de las opciones <strong>B1–B4</strong> en una terminal estrecha <strong>sin barra lateral</strong>: ninguna muestra un panel lateral permanente. Todos los números son <strong>datos de ejemplo (ficticios)</strong>.</p>
+    </div>
+    <nav class="page-nav" aria-label="Pantallas del prototipo">
+      <a id="nav-link-index" class="nav-link" href="index.html">Con barra lateral (A1–A4)</a>
+      <a id="nav-link-compact" class="nav-link is-active" href="compact.html" aria-current="page">Terminal compacta (B1–B4)</a>
+    </nav>
+  </header>
+
+  <section class="fixture-bar" aria-label="Selector de datos de ejemplo">
+    <span class="fixture-label" id="fixture-label">Escenario:</span>
+    <div id="fixture-switch" class="fixture-switch" role="group" aria-labelledby="fixture-label">
+      <button id="fixture-btn-dedicated" class="fixture-btn is-active" type="button" data-fixture="dedicated" aria-pressed="true">GPU dedicada</button>
+      <button id="fixture-btn-shared" class="fixture-btn" type="button" data-fixture="shared" aria-pressed="false">Memoria compartida</button>
+      <button id="fixture-btn-nogpu" class="fixture-btn" type="button" data-fixture="nogpu" aria-pressed="false">Datos de GPU no disponibles</button>
+    </div>
+    <span class="fixture-note">datos de ejemplo · ficticios</span>
+  </section>
+
+  <main class="options-grid options-grid--narrow">
+
+    <!-- B1 · Línea breve sobre el compositor -->
+    <article class="option-card" id="option-b1">
+      <header class="option-head">
+        <h2><span class="option-tag">B1</span>Línea sobre el compositor</h2>
+        <p>Una sola línea de tokens atómicos (CPU, RAM y GPU por índice) siempre visible, justo encima del compositor. Sin iconos, separadores ni unidades: si falta espacio se descarta el token GPU final completo (nunca a mitad de token). Los números usan bins de color: 0–49 verde, 50–79 naranja, 80–100 rojo.</p>
+        <button id="b1-preview-toggle" class="btn" type="button" aria-pressed="false">Simular espacio ocupado por otros plugins</button>
+      </header>
+      <div class="term term--narrow">
+        <div class="term-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="term-title">opencode — gpu-box — 80×24</span>
+        </div>
+        <div class="term-body">
+          <section class="main" aria-label="Conversación">
+            <div class="msg msg-user"><span class="who">tú</span><p>¿Organizas las carpetas de este proyecto?</p></div>
+            <div class="msg"><span class="who">asistente</span><p>Sí; te propongo una estructura y la aplicamos.</p></div>
+            <div class="b1-row">
+              <div class="b1-line" data-widget="b1"></div>
+              <div class="b1-mock" hidden>otro plugin · espacio reservado</div>
+            </div>
+            <div class="composer"><span class="composer-prompt">›</span><span class="composer-input">Escribe un mensaje… (Enter para enviar)</span></div>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <!-- B2 · Estado en el pie, clic para detalle -->
+    <article class="option-card" id="option-b2">
+      <header class="option-head">
+        <h2><span class="option-tag">B2</span>Estado en el pie</h2>
+        <p>Fila de estado en el pie de la terminal; clic para ver u ocultar el detalle (Esc lo cierra).</p>
+      </header>
+      <div class="term term--narrow">
+        <div class="term-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="term-title">opencode — gpu-box — 80×24</span>
+        </div>
+        <div class="term-body">
+          <section class="main" aria-label="Conversación">
+            <div class="msg msg-user"><span class="who">tú</span><p>Hazme una lista corta de pendientes.</p></div>
+            <div class="msg"><span class="who">asistente</span><p>Aquí tienes los puntos abiertos de la sesión.</p></div>
+            <div class="composer"><span class="composer-prompt">›</span><span class="composer-input">Escribe un mensaje… (Enter para enviar)</span></div>
+            <div id="b2-details" class="b2-details" hidden></div>
+            <button id="b2-footer" class="b2-footer" type="button" aria-expanded="false" aria-controls="b2-details"><span data-widget="b2-footer-text"></span></button>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <!-- B3 · Modal en vivo vía /system-resources -->
+    <article class="option-card" id="option-b3">
+      <header class="option-head">
+        <h2><span class="option-tag">B3</span>Modal /system-resources</h2>
+        <p>Comando simulado que abre un modal en vivo; se cierra con ×, «Cerrar», clic fuera o Esc.</p>
+      </header>
+      <div class="term term--narrow">
+        <div class="term-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="term-title">opencode — gpu-box — 80×24</span>
+        </div>
+        <div class="term-body">
+          <section class="main" aria-label="Conversación">
+            <div class="msg msg-user"><span class="who">tú</span><p>¿Cómo abrirías el monitor de recursos?</p></div>
+            <div class="msg"><span class="who">asistente</span><p>Con el comando simulado /system-resources; se cierra con Esc.</p></div>
+            <div class="composer composer--cmd" data-open-b3 title="Abrir /system-resources"><span class="composer-prompt">›</span><span class="composer-input">/system-resources</span></div>
+            <div class="b3-hint">Comando simulado: <strong>/system-resources</strong> · clic en la línea o en el botón abre el modal · <strong>Esc</strong> lo cierra</div>
+            <button id="b3-open" class="btn" type="button">Mostrar /system-resources</button>
+          </section>
+        </div>
+        <div id="b3-modal" class="overlay" hidden>
+          <div class="overlay-backdrop" data-close-b3></div>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="b3-modal-title">
+            <header class="modal-head">
+              <h3 id="b3-modal-title">Recursos del sistema · en vivo</h3>
+              <button id="b3-close" class="icon-btn" type="button" aria-label="Cerrar modal (Esc)">×</button>
+            </header>
+            <div class="modal-body" data-widget="b3-modal-body"></div>
+            <footer class="modal-foot">
+              <span>Actualización simulada cada 1,5 s</span>
+              <button class="btn" type="button" data-close-b3>Cerrar</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- B4 · Panel de sesión abierto explícitamente -->
+    <article class="option-card" id="option-b4">
+      <header class="option-head">
+        <h2><span class="option-tag">B4</span>Panel de sesión</h2>
+        <p>Se abre explícitamente y ocupa la terminal completa (pantalla completa simulada a ancho estrecho); «← Volver a la sesión», × o Esc cierran y regresan a la sesión.</p>
+      </header>
+      <div class="term term--narrow">
+        <div class="term-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="term-title">opencode — gpu-box — 80×24</span>
+        </div>
+        <div class="term-body">
+          <div class="sess-top">
+            <span class="sess-title">sesión · fix/ram-leak</span>
+            <button id="b4-open" class="btn" type="button">Panel de sesión ▣</button>
+          </div>
+          <section class="main" aria-label="Conversación">
+            <div class="msg msg-user"><span class="who">tú</span><p>Quiero ver el panel completo de la sesión.</p></div>
+            <div class="msg"><span class="who">asistente</span><p>Ábrelo con «Panel de sesión»; regresas con Esc o «← Volver».</p></div>
+            <div class="composer"><span class="composer-prompt">›</span><span class="composer-input">Escribe un mensaje… (Enter para enviar)</span></div>
+          </section>
+        </div>
+        <div id="b4-panel" class="overlay" hidden>
+          <div class="panel" role="dialog" aria-modal="true" aria-labelledby="b4-panel-title">
+            <header class="modal-head">
+              <h3 id="b4-panel-title">Panel de sesión · Recursos del sistema</h3>
+              <button id="b4-close" class="icon-btn" type="button" aria-label="Volver a la sesión (Esc)">←</button>
+            </header>
+            <div class="modal-body" data-widget="b4-panel-body"></div>
+            <footer class="modal-foot">
+              <span>Esc también cierra</span>
+              <button class="btn" type="button" data-close-b4>← Volver a la sesión</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <footer class="page-foot">
+    <a href="index.html">→ Ver la comparativa con barra lateral (A1–A4)</a>
+    <span class="sep">·</span>
+    <span>Prototipo estático · datos de ejemplo ficticios</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="debug.js"></script>
+</body>
+</html>
