@@ -20,7 +20,7 @@ it("package.json: identity, privacy, and version", () => {
   expect(pkg.name).toBe("system-resources");
   expect(pkg.version).toBe("0.1.0");
   expect(pkg.private).toBe(true);
-  expect(pkg.license).toBe("UNLICENSED");
+  expect(pkg.license).toBe("GPL-3.0-only");
   expect(pkg.type).toBe("module");
 });
 
@@ -30,7 +30,7 @@ it("package.json: TUI-only export declared (src/tui.tsx lands in phase 2)", () =
   expect(Object.keys(pkg.exports)).toEqual(["./tui"]);
 });
 
-it("package.json: only src ships; no prototype or tests in files", () => {
+it("package.json: files whitelist is limited to src; no prototype or tests listed", () => {
   const pkg = readPackageJson();
   expect(pkg.files).toEqual(["src"]);
   expect(!JSON.stringify(pkg.files).includes("prototype")).toBeTruthy();
@@ -45,9 +45,10 @@ it("package.json: pinned SDK and peer runtime dependencies", () => {
   expect(pkg.peerDependencies["solid-js"]).toBeTruthy();
 });
 
-it("package-lock.json: version stays coherent with package.json", () => {
+it("package-lock.json: version and license stay coherent with package.json", () => {
   const pkg = readPackageJson();
   const lock = readLockfile();
   expect(lock.version).toBe(pkg.version);
   expect(lock.packages[""].version).toBe(pkg.version);
+  expect(lock.packages[""].license).toBe(pkg.license);
 });

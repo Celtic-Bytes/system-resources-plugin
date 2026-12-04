@@ -6,14 +6,17 @@ reference for tag/release/handoff work only.
 
 ## Current state of this package
 
-- The package is **private** (`"private": true`, `UNLICENSED`, version 0.1.0)
-  and is **not published** to npm or any other registry.
+- The package is **private** (`"private": true`, version 0.1.0)
+  and is **not published** to npm or any other registry. Privacy and
+  non-publication do not change its license: the source is licensed under the
+  GNU GPL v3 only ([`GPL-3.0-only`](../LICENSE)).
 - No public repository, mirror, tag, or release is assumed by anything in this
   repo. Nothing here stores or implies an external repository identity, URL,
   path, remote, or publishing workflow.
 - Consequently, the release assets that can currently be **verified** for this
   package are **source archives of the verified tree** — what `npm pack`
-  produces from the packaged files (`package.json`, `README.md`, and `src/`),
+  produces from the packaged files (`package.json`, `README.md`, `LICENSE`,
+  and `src/`),
   or an equivalent source archive of the checked-out tree. This project has
   **no binaries** today; if other assets are ever produced, only assets that
   actually exist and can be verified may be referenced — never a name or URL
@@ -29,11 +32,13 @@ tree being released:
    test suite).
 2. `npm pack --dry-run --json` shows exactly the intended contents: the TUI
    entry (`src/tui.tsx`), all runtime modules under `src/`, `package.json`,
-   and the README — and **nothing** from `prototype/`, `tests/`, `.github/`,
-   `docs/`, `node_modules/`, or other private material (the `files` whitelist
-   plus the package test assert this).
-3. `package.json` and `package-lock.json` agree on name and version (the
-   package test asserts this).
+   the README, and the LICENSE — and **nothing** from `prototype/`, `tests/`,
+   `.github/`, `docs/`, `node_modules/`, or other private material (the CI
+   package-contents step asserts this exact file set).
+3. `package.json` and `package-lock.json` agree on name, version, and
+   license (`tests/package.test.ts` asserts the version and license agreement
+   between the two files and the package-name identity in `package.json`; it
+   does not compare the lockfile's name field).
 4. If a tag is involved, the tag matches the `package.json` version and points
    at the verified tree.
 

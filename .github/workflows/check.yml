@@ -51,6 +51,7 @@ jobs:
             const required = [
               "package.json",
               "README.md",
+              "LICENSE",
               "src/tui.tsx",
               "src/sampler.ts",
               "src/view.ts",
@@ -78,5 +79,5 @@ jobs:
               console.error(`unexpected files in package: ${unexpected.join(", ")}`);
               process.exit(1);
             }
-            console.log(`package ok: exactly ${files.length} files (TUI entry + runtime modules)`);
+            console.log(`package ok: exactly ${files.length} files (TUI entry + runtime modules + LICENSE)`);
           '

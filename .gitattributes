@@ -1,0 +1,6 @@
+# Keep line endings consistent across platforms: normalize text files to LF
+# in the repository and check them out with LF everywhere.
+* text=auto eol=lf
+
+# Use the Markdown diff driver for documentation files.
+*.md diff=markdown

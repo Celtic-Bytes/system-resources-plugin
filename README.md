@@ -353,3 +353,10 @@ After any change, run `npm run check` before handing the work off.
 
 The documentation index is [docs/INDEX.md](docs/INDEX.md). Contributor and
 agent rules live in [AGENTS.md](AGENTS.md).
+
+## License
+
+This project is licensed under the GNU General Public License, version 3
+only ([`GPL-3.0-only`](LICENSE)).
+
+Copyright (C) 2026 Celtic-Bytes.

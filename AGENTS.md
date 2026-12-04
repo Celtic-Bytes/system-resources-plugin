@@ -6,16 +6,15 @@ updating docs.
 
 ## Project
 
-A private OpenCode TUI plugin (TypeScript/TSX, no build step, `UNLICENSED`): a "System
+A private OpenCode TUI plugin (TypeScript/TSX, no build step): a "System
 resources" sidebar panel (CPU with model name, RAM, swap, per-GPU activity/VRAM with
 severity bars) plus a compact
-atomic-token composer line, localized EN/ES/FR. Verified with real headless smoke runs: the
-latest full-panel smoke is OpenCode 2.4.4; the earlier baseline is 2.4.3.
+atomic-token composer line, localized EN/ES/FR.
 
 ## Sources of truth
 
-- `package.json` is authoritative for scripts, dependencies, exports, and engine/SDK versions.
-  Check it before implementation decisions.
+- `package.json` is authoritative for scripts, dependencies, exports, license metadata, and
+  engine/SDK versions. Check it before implementation decisions.
 - [README.md](README.md) is authoritative for what the plugin shows, runtime install,
   configuration, compatibility, privacy, and limitations. Link to it instead of restating
   setup steps or version numbers.
@@ -56,11 +55,9 @@ latest full-panel smoke is OpenCode 2.4.4; the earlier baseline is 2.4.3.
 
 - Run `npm run check` from the repository root after any change (typecheck + lint + format +
   tests). Use `npm ci` if `node_modules` is missing.
-- Verified live in this workspace (real OpenCode, headless PTY smoke in a fully isolated
-  environment, no prompts): the latest full-panel smoke ran on OpenCode 2.4.4; 2.4.3 is the
-  earlier baseline. The current layout (CPU model name, SWAP, centered `▪` bars, no animation)
-  is additionally covered by the OpenTUI test-renderer integration tests and live runs of the
-  real sampler (CPU name, swap, libdrm-registry GPU name).
+- Live verification evidence — real headless PTY smoke runs, OpenTUI test-renderer integration
+  tests, and live runs of the real sampler — is recorded in [README.md](README.md) (Develop)
+  and [docs/metrics.md](docs/metrics.md); link to those instead of restating smoke versions.
 - What still requires a real machine (cannot be verified here): actual GPU readings on real
   NVIDIA and Apple hardware, the Windows/macOS code paths end to end (including the `vm_stat`
   and PowerShell subprocesses), and a visual check in a human-attached OpenCode TUI. Report such
@@ -71,13 +68,18 @@ latest full-panel smoke is OpenCode 2.4.4; the earlier baseline is 2.4.3.
 - Write all project documentation in English, including the README and `docs/`.
 - Write code identifiers and comments in English. Keep user-facing text localized through the
   locale catalogs.
+- Prefer focused tests for the change; add a regression test where practical and run it before
+  and after the fix.
+- Format only the files you touched; avoid repository-wide formatting churn.
 - Preserve unrelated changes; do not widen a task into cleanup.
 - Report what you verified: commands, results, failures, and unavailable checks.
+- **When requirements are ambiguous or conflicting**, ask concise clarifying questions before
+  guessing critical behavior (contracts, privacy, user-visible outcomes); when blocked, propose
+  short options and let the user choose.
 
 ## Git
 
 - **Durable instruction: agents never run `git commit` or `git push`, and never create tags or
-  releases.** Leave all changes in the working tree for the maintainer. This repository is not
-  a git repository today; if one appears later, this instruction still applies.
+  releases.** Leave all changes in the working tree for the maintainer.
 - When handling publication or a verified release (tagging, release verification, or the
   post-release handoff), follow the maintainer workflow in [docs/releases.md](docs/releases.md).

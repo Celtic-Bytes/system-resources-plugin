@@ -10,3 +10,4 @@ when to consult the doc. No placeholder links or fictitious entries.
 | [AGENTS.md](../AGENTS.md)                    | Contributor and agent rules: sources of truth, layout map, core contracts, verification, and git policy.                                               |
 | [Metrics sources and evidence](metrics.md)   | Where every reported metric comes from on each platform, what is deliberately not reported, and how each is verified.                                  |
 | [Release and handoff procedure](releases.md) | What must be verified before a release is handed off, what the release assets actually are, and the mandatory fresh ask for the landing repo location. |
+| [LICENSE](../LICENSE)                        | The full text of the GNU GPL v3-only license (`GPL-3.0-only`) under which this project is licensed.                                                    |

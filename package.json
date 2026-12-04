@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "CPU, RAM, and GPU readings sidebar for the OpenCode TUI.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "private": true,
   "exports": {
     "./tui": "./src/tui.tsx"
