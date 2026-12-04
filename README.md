@@ -4,6 +4,16 @@ This is an OpenCode TUI plugin that shows live **CPU, RAM, swap, and GPU** readi
 session sidebar and as a compact one-line summary above the composer. It reads local
 operating-system counters only: no network, no telemetry, no prompts, no model calls.
 
+The sidebar panel in a wide terminal:
+<div align="center">
+  <img src="docs/resources/sidepanel.png" alt="System resources sidebar panel with the CPU model name, RAM and SWAP amounts, a GPU name, and severity-colored bars with percentages" width="600">
+</div>
+
+The compact one-line summary above the composer in a narrow terminal:
+<div align="center">
+  <img src="docs/resources/condensed.png" alt="Compact composer line showing CPU, RAM, GPU, and SWAP tokens with severity-colored percentages" width="900">
+</div>
+
 **Supported languages:** English, Spanish, and French (the panel title; the `CPU`,
 `RAM`, `SWAP`, `GPU` labels and the `GiB` unit stay invariant in every locale, and
 number formatting follows the locale's decimal separator).
@@ -111,26 +121,10 @@ at the folder that contains this `package.json` and `src/`.
 
 OpenCode keeps CLI settings in `~/.config/opencode/cli.json` (or
 `$XDG_CONFIG_HOME/opencode/cli.json` when that variable is set). Keep your
-existing settings and add a `plugins` entry (merge, don't replace). The V2
-`plugins` object form lets you pass plugin options:
-
-```json
-{
-  "$schema": "https://opencode.ai/v2/cli.json",
-  "plugins": [
-    {
-      "package": "/path/to/system-resources",
-      "options": {
-        "locale": "es"
-      }
-    }
-  ]
-}
-```
-
-Replace `/path/to/system-resources` with the absolute path of the folder that
-contains this `package.json` and `src/`. On Windows the same entry uses the
-Windows absolute path of that folder, e.g. `C:\path\to\system-resources`.
+existing settings and merge in a `plugins` entry for this package — a complete
+snippet lives under [Example: set the language to
+English](#example-set-the-language-to-english). The V2 `plugins` object form
+lets you pass plugin options such as the display language.
 
 After installing, start OpenCode — or run `/reload` if the TUI is already
 running. A wide terminal shows the sidebar panel; a narrow terminal (sidebar
@@ -146,6 +140,30 @@ The plugin options are all optional:
 | Plugin option | Values                                                                    | Default  | Effect                              |
 | ------------- | ------------------------------------------------------------------------- | -------- | ----------------------------------- |
 | `locale`      | `"en"`, `"es"`, `"fr"`, or a regional tag such as `"es-MX"` (or `"auto"`) | `"auto"` | Sets the plugin's display language. |
+
+### Example: set the language to English
+
+Add (or update) this entry in the existing `plugins` array of your `cli.json`
+— merge it in; don't replace the rest of your config or your other plugins.
+The V2 `plugins` object form lets you pass plugin options:
+
+```json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": [
+    {
+      "package": "/path/to/system-resources",
+      "options": {
+        "locale": "en"
+      }
+    }
+  ]
+}
+```
+
+Replace `/path/to/system-resources` with the absolute path of the folder that
+contains this `package.json` and `src/`. On Windows the same entry uses the
+Windows absolute path of that folder, e.g. `C:\path\to\system-resources`.
 
 ### Language detection
 
