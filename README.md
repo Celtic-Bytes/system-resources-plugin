@@ -1,6 +1,6 @@
 # System Resources for OpenCode
 
-This is an OpenCode TUI plugin that shows live **CPU, RAM, swap, and GPU** readings in the
+This is an OpenCode plugin that shows live **CPU, RAM, swap, and GPU** readings in the
 session sidebar and as a compact one-line summary above the composer. It reads local
 operating-system counters only: no network, no telemetry, no prompts, no model calls.
 
