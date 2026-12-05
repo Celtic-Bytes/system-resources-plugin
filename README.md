@@ -41,53 +41,91 @@ To develop this project:
 
 ## Install
 
-This package is **not published to npm** (the manifest is `"private": true`),
-so there is no npm package and no `opencode plugin add` specifier for it. Two
-supported installs:
+The plugin is **not published to npm** (the manifest is `"private": true`) and
+has no build step: OpenCode loads the TypeScript source directly. Pick one of
+the options below; each ends with a single `plugins` entry in your CLI
+settings, so keep one entry per install (remove the previous entry before
+switching options). After installing, start OpenCode — or run `/reload` if the
+TUI is already running. To set the display language, see
+[Configure](#configure).
 
-- **Local folder:** point OpenCode at a folder that contains this
-  `package.json` and `src/` — a checkout of the repository, or an extracted
-  source archive.
-- **GitHub Release source archive:** tagged releases attach their automatic
-  **Source code (zip or tar.gz)** archives on
-  [GitHub Releases](https://github.com/Celtic-Bytes/system-resources-plugin/releases)
-  once a release is published there. Download one, extract it to a permanent
-  folder, and point OpenCode at the extracted folder.
+### Step 1. Select install method
 
-OpenCode keeps CLI settings in `~/.config/opencode/cli.json` (or
-`$XDG_CONFIG_HOME/opencode/cli.json` when that variable is set). Keep your
-existing settings and merge in a `plugins` entry for this package — a complete
-snippet lives under [Example: set the language to
-English](#example-set-the-language-to-english). The V2 `plugins` object form
-lets you pass plugin options such as the display language.
+Select one of the following:
 
-After installing, start OpenCode — or run `/reload` if the TUI is already
-running. A wide terminal shows the sidebar panel; a narrow terminal (sidebar
-hidden) shows the compact line above the composer. The plugin contributes at
-most one of the two per session: while the host mounts the sidebar for a
-session, that session's compact line is suppressed (collapsing the panel does
-not re-enable it).
+#### Git package (recommended)
+
+```sh
+opencode plugin add 'github:Celtic-Bytes/system-resources-plugin#v0.1.0'
+```
+
+OpenCode fetches the tagged release with its built-in installer (which needs
+`git` on your system), stores it in its own cache, and adds the `github:...`
+specifier to your CLI settings — no clone and no folder for you to manage.
+Verified with OpenCode 2.4.5; if your OpenCode does not accept the `github:`
+specifier, use one of the manual options below.
+
+#### GitHub Release
+
+1. Open the [releases](https://github.com/Celtic-Bytes/system-resources-plugin/releases)
+   page and download the **Source code (zip or tar.gz)** archive of the
+   release you want; GitHub generates it automatically from the tagged
+   commit.
+2. Extract the archive to a permanent folder. The extracted folder is the
+   package root: it contains `package.json` and `src/`.
+3. [Add it to your CLI settings](#step-2-add-to-cli-settings).
+
+#### Cloning this repository
+
+1. Clone the [GitHub repository](https://github.com/Celtic-Bytes/system-resources-plugin)
+   or copy the package to a permanent folder.
+2. [Add it to your CLI settings](#step-2-add-to-cli-settings).
+
+### Step 2. Add to CLI settings
+
+> **Note:**
+> If you installed the plugin using the _Git package_ method, you don't need to do this step.
+
+For the manual options above (GitHub Release and Cloning): OpenCode keeps CLI
+settings in `~/.config/opencode/cli.json`, or in
+`$XDG_CONFIG_HOME/opencode/cli.json` when that variable is set. Keep your
+existing settings and add the `plugins` entry (merge, don't replace), with
+the absolute path of the folder from the steps above:
+
+```json
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": ["/absolute/path/to/system-resources-plugin"]
+}
+```
+
+The git package option writes its own entry, so skip this step when using it.
+
+A wide terminal shows the sidebar panel; a narrow terminal (sidebar hidden)
+shows the compact line above the composer. The plugin contributes at most one
+of the two per session: while the host mounts the sidebar for a session, that
+session's compact line is suppressed (collapsing the panel does not re-enable
+it).
 
 ## Configure
 
-The plugin options are all optional:
+The plugin options are all optional. To set them, replace the existing string
+entry in `cli.json` with an object containing the same package path or
+specifier and an `options` object. Keep the rest of the file as is.
 
 | Plugin option | Values                                                                    | Default  | Effect                              |
 | ------------- | ------------------------------------------------------------------------- | -------- | ----------------------------------- |
 | `locale`      | `"en"`, `"es"`, `"fr"`, or a regional tag such as `"es-MX"` (or `"auto"`) | `"auto"` | Sets the plugin's display language. |
 
-### Example: set the language to English
-
-Add (or update) this entry in the existing `plugins` array of your `cli.json`
-— merge it in; don't replace the rest of your config or your other plugins.
-The V2 `plugins` object form lets you pass plugin options:
+This example sets the plugin to English (the git package install uses the
+specifier in place of the path):
 
 ```json
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": [
     {
-      "package": "/path/to/system-resources",
+      "package": "/absolute/path/to/system-resources-plugin",
       "options": {
         "locale": "en"
       }
@@ -96,9 +134,11 @@ The V2 `plugins` object form lets you pass plugin options:
 }
 ```
 
-Replace `/path/to/system-resources` with the absolute path of the folder that
-contains this `package.json` and `src/`. On Windows the same entry uses the
-Windows absolute path of that folder, e.g. `C:\path\to\system-resources`.
+Replace the path with the absolute path of the folder that contains this
+`package.json` and `src/` — or, for the git package install, the
+`github:Celtic-Bytes/system-resources-plugin#v0.1.0` specifier. On Windows the
+same entry uses the Windows absolute path of that folder, e.g.
+`C:\path\to\system-resources`.
 
 ### Language detection
 
@@ -111,6 +151,22 @@ If none applies, the runtime locale is used. An explicit but unsupported value
 falls through to this same detection instead of dead-ending, and an unsupported
 detected language falls back to English. Nothing is inferred from prompt
 contents and no network is involved.
+
+## Uninstall
+
+1. Remove the plugin entry from your CLI settings. If you installed the git
+   package, run:
+
+   ```sh
+   opencode plugin remove 'github:Celtic-Bytes/system-resources-plugin#v0.1.0'
+   ```
+
+   For the GitHub Release or Cloning option, delete the entry from the
+   `plugins` array in `cli.json` (the path string, or the object with
+   `options`; keep everything else). Run `/reload` if the TUI is running.
+
+2. Optionally delete the folder you extracted or cloned; the git package copy
+   lives in OpenCode's cache and is managed by OpenCode.
 
 ## TUI-local behavior
 
